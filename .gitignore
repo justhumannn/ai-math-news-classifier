@@ -1,0 +1,8 @@
+# 가상환경과 파이썬 임시 파일
+.venv/
+__pycache__/
+*.pyc
+# macOS 폴더 정보 파일
+.DS_Store
+# 빈 보고서 양식 (과제 안내용, 프로젝트 결과물 아님)
+*\[Template\]*.pdf
