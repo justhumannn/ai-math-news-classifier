@@ -23,7 +23,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-아래 순서대로 실행한다. 4번 `compare_models.py`는 실행할 때마다 `scoreboard.csv`에 6줄을 새로 붙이므로, 숫자만 확인하려면 실행 전에 파일을 복사해 두고 비교한다. 7, 8번은 같은 줄이 이미 있으면 붙이지 않는다.
+아래 순서대로 실행한다. 4번 `compare_models.py`는 실행할 때마다 `scoreboard.csv`에 6줄을 새로 붙이므로, 숫자만 확인하려면 실행 전에 파일을 복사해 두고 비교한다. 7번은 같은 줄이 이미 있으면 붙이지 않는다. 8번은 `scoreboard.csv`에 test 줄이 이미 있으면 `test.csv`를 열기 전에 멈춘다(Test를 다시 보지 않기 위해).
 
 | 순서 | 파일 | 하는 일 | 보고서 |
 |---|---|---|---|
@@ -31,11 +31,12 @@ pip install -r requirements.txt
 | 2 | `preprocess.py` | 결측·이상치 확인 | 2장 |
 | 3 | `eda_plots.py` | 탐색 그래프 | 그림 1, 2 |
 | 4 | `compare_models.py` | 기준선 2개 + 모델 4개 비교 | 표 3 |
-| 5 | `tune_curve.py`, `overfit_graph.py` | max_depth 과적합 실험 | 표 4, 그림 3 |
-| 6 | `threshold_curve.py` | 전수 확인 임계값 실험 | 그림 4 |
-| 7 | `final_check.py` | 최종 후보 Valid 점수, 특성 중요도 | 표 5, 표 7, 그림 5 |
+| 5 | `tune_curve.py`, `overfit_graph.py` | max_depth 과적합 실험 | 표 4, 그림 4 |
+| 6 | `threshold_curve.py` | 전수 확인 임계값 실험 | 그림 5 |
+| 7 | `final_check.py` | 최종 후보 Valid 점수, 특성 중요도 | 표 5, 표 7, 그림 7 |
 | 8 | `final_test.py` | Test 1회 채점 | 표 6 |
 | 9 | `verify_test.py` | Test 숫자를 손으로 세는 방식으로 재계산 | 표 10 |
+| 10 | `report_figures.py` | 순위 막대그래프, 혼동행렬 그림 (scoreboard.csv와 저장된 Test 예측만 읽음, test.csv는 열지 않음) | 그림 3, 6 |
 
 ## 폴더 구성
 

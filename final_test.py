@@ -6,11 +6,11 @@
 # - Test(data/test.csv)는 여기서 처음 연다. 정답 열은 '라벨'을 CLAUDE.md 표대로 3유형으로 묶어 만든다.
 # - Test 점수를 보고 모델·임계값을 다시 고치지 않는다. (고치면 Test 가 Valid 처럼 '연습 문제'가 되어 버린다)
 # - 결과
-#     ① scoreboard.csv 에 test 줄 1개 추가 (이미 있으면 다시 붙이지 않는다)
+#     ① scoreboard.csv 에 test 줄 1개 추가 (이미 test 줄이 있으면 test.csv 를 열기 전에 멈춘다)
 #     ② figures/final_test_predictions.csv : 글마다 정답·예측을 적은 표
 #        → verify_test.py 가 이 표만 읽어서 숫자를 다른 방법으로 다시 계산한다.
 # ------------------------------------------------------------
-import os
+import sys
 from datetime import datetime
 
 import numpy as np
@@ -44,7 +44,14 @@ def predict_final(X):
     return pred
 
 
-# 2) Test 를 처음이자 마지막으로 연다
+# 2) 이미 Test 를 잰 적이 있으면 test.csv 를 다시 열지 않고 여기서 멈춘다
+#    (다시 열어 점수를 또 보면 Test 가 '연습 문제'가 되어 버린다. 지난 결과는 figures/final_test_predictions.csv 에 있다)
+path = "scoreboard.csv"
+old = pd.read_csv(path, encoding="utf-8-sig")
+if old["평가"].astype(str).str.startswith("test").any():
+    sys.exit("scoreboard.csv 에 이미 test 줄이 있어 test.csv 를 다시 열지 않고 멈춥니다.")
+
+# 3) Test 를 처음이자 마지막으로 연다
 te = pd.read_csv("data/test.csv", encoding="utf-8-sig")
 te["성과유형"] = te["라벨"].map(LABEL_TO_TYPE)
 if te["성과유형"].isna().any():
@@ -53,7 +60,7 @@ X_te, y_te = te[INPUT_COLS], te["성과유형"]
 n = len(te)
 print(f"[Test] {n}행, 성과 유형 개수:", y_te.value_counts().to_dict())
 
-# 3) 예측 + 채점 (scikit-learn 함수로)
+# 4) 예측 + 채점 (scikit-learn 함수로)
 pred = predict_final(X_te)
 acc = accuracy_score(y_te, pred)
 macro = f1_score(y_te, pred, labels=TYPES, average="macro", zero_division=0)
@@ -68,7 +75,7 @@ pd.set_option("display.unicode.east_asian_width", True)
 print("\n[혼동행렬] 행=정답, 열=예측")
 print(pd.DataFrame(confusion_matrix(y_te, pred, labels=TYPES), index=TYPES, columns=TYPES))
 
-# 4) 글마다 정답·예측 저장 (verify_test.py 가 이 파일로 다시 계산한다)
+# 5) 글마다 정답·예측 저장 (verify_test.py 가 이 파일로 다시 계산한다)
 out = pd.DataFrame({"id": te["id"], "문제명": te["문제명"], "정답": y_te, "예측": pred})
 out["맞음"] = (out["정답"] == out["예측"]).map({True: "O", False: "X"})
 out.to_csv("figures/final_test_predictions.csv", index=False, encoding="utf-8-sig")
@@ -77,15 +84,10 @@ wrong = out[out["맞음"] == "X"]
 print(wrong.to_string(index=False) if len(wrong) else "  없음")
 print("\n저장: figures/final_test_predictions.csv")
 
-# 5) scoreboard.csv 에 1줄 (같은 모델·같은 평가 줄이 이미 있으면 붙이지 않는다)
+# 6) scoreboard.csv 에 test 줄 1개 (2번에서 test 줄이 없는 것을 이미 확인했다)
 row = {"시각": datetime.now().strftime("%m-%d %H:%M"), "모델": MODEL_NAME, "입력": "문제명+설명",
        "평가": f"test({n})", "정확도": round(acc, 3), "macro_F1": round(macro, 3),
        **{f"F1_{t}": round(v, 3) for t, v in zip(TYPES, f1_each)},
        **{f"재현율_{t}": round(v, 3) for t, v in zip(TYPES, rec_each)}}
-path = "scoreboard.csv"
-old = pd.read_csv(path, encoding="utf-8-sig")
-if ((old["모델"] == MODEL_NAME) & (old["평가"] == row["평가"])).any():
-    print("scoreboard.csv 에 이미 test 줄이 있어 추가하지 않음")
-else:
-    pd.DataFrame([row]).to_csv(path, mode="a", index=False, header=False, encoding="utf-8")
-    print("scoreboard.csv 에 test 줄 1개 추가")
+pd.DataFrame([row]).to_csv(path, mode="a", index=False, header=False, encoding="utf-8")
+print("scoreboard.csv 에 test 줄 1개 추가")
